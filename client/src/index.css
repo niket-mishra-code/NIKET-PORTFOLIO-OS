@@ -1,0 +1,212 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --mx: 0;
+  --my: 0;
+  --px: 50vw;
+  --py: 50vh;
+  --pointer-active: 0;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.icon-label-shadow {
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9), 0 0 10px rgba(255, 255, 255, 0.65);
+}
+
+.dark .icon-label-shadow {
+  text-shadow: 0 1px 3px rgba(2, 6, 23, 0.92), 0 0 10px rgba(2, 6, 23, 0.65);
+}
+
+/* Smooth GPU-composited parallax layers (kept strictly on non-interactive background layers) */
+.parallax-layer-far {
+  transform: translate3d(calc(var(--mx) * -16px), calc(var(--my) * -12px), 0) scale(1.06);
+  will-change: transform;
+}
+
+.parallax-layer-mid {
+  transform: translate3d(calc(var(--mx) * 24px), calc(var(--my) * 18px), 0) scale(1.08);
+  will-change: transform;
+}
+
+.desktop-ambient-glow {
+  background: radial-gradient(
+    520px circle at var(--px) var(--py),
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(56, 189, 248, 0.14) 36%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  opacity: var(--pointer-active);
+  transition: opacity 420ms ease;
+  will-change: opacity;
+}
+
+.dark .desktop-ambient-glow {
+  background: radial-gradient(
+    540px circle at var(--px) var(--py),
+    rgba(56, 189, 248, 0.2) 0%,
+    rgba(99, 102, 241, 0.12) 34%,
+    rgba(2, 6, 23, 0) 70%
+  );
+}
+
+/* Fluent Reveal-inspired cursor-tracked specular highlight along Window borders */
+.os-window-border-glow {
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 30;
+  opacity: var(--window-glow-opacity, 0);
+  transition: opacity 280ms ease;
+  background: radial-gradient(
+    280px circle at var(--wx, -200px) var(--wy, -200px),
+    rgba(14, 165, 233, 0.78),
+    rgba(99, 102, 241, 0.35) 38%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.dark .os-window-border-glow {
+  background: radial-gradient(
+    300px circle at var(--wx, -200px) var(--wy, -200px),
+    rgba(125, 211, 252, 0.85),
+    rgba(99, 102, 241, 0.42) 38%,
+    rgba(255, 255, 255, 0) 70%
+  );
+}
+
+/* Soft ambient sheen near the top of each window following cursor X/Y */
+.os-window-surface-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--window-glow-opacity, 0);
+  transition: opacity 320ms ease;
+  background: radial-gradient(
+    360px circle at var(--wx, -240px) var(--wy, -240px),
+    rgba(56, 189, 248, 0.08),
+    rgba(255, 255, 255, 0) 68%
+  );
+}
+
+.dark .os-window-surface-glow {
+  background: radial-gradient(
+    380px circle at var(--wx, -240px) var(--wy, -240px),
+    rgba(56, 189, 248, 0.11),
+    rgba(99, 102, 241, 0.04) 42%,
+    rgba(15, 23, 42, 0) 70%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parallax-layer-far,
+  .parallax-layer-mid {
+    transform: none !important;
+  }
+  .desktop-ambient-glow,
+  .os-window-border-glow,
+  .os-window-surface-glow {
+    opacity: 0 !important;
+  }
+}
+
+/* Subtle custom scrollbars inside windows and start menu */
+.os-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.os-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.os-scroll::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.22);
+  border-radius: 9999px;
+}
+
+.os-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.36);
+}
+
+.dark .os-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+}
+
+.dark .os-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
+/* Hide scrollbars cleanly for horizontal taskbar strip on narrow phones */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Clean printing for the Resume window summary sheet */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  #resume-print-sheet,
+  #resume-print-sheet * {
+    visibility: visible !important;
+  }
+
+  #resume-print-sheet {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 28px !important;
+    margin: 0 !important;
+  }
+
+  #resume-print-sheet h1,
+  #resume-print-sheet h2,
+  #resume-print-sheet strong {
+    color: #0f172a !important;
+  }
+
+  #resume-print-sheet p,
+  #resume-print-sheet span,
+  #resume-print-sheet a,
+  #resume-print-sheet h3 {
+    color: #334155 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
